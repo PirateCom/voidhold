@@ -5,7 +5,13 @@ import { Countdown } from "@/components/countdown";
 import { useEmpire } from "@/components/empire-provider";
 import { StripedProgress } from "@/components/striped-progress";
 import { loadMechanicsState, strikePirateStronghold } from "@/lib/game/actions";
-import { SHIPS } from "@/lib/game/catalog";
+import {
+  attackFlightSeconds,
+  attackFuel,
+  formatDuration,
+  SHIPS,
+  slowestHullSpeed,
+} from "@/lib/game/catalog";
 import {
   stellarEventSpec,
   type EmpireMechanicsState,
@@ -78,7 +84,9 @@ export function GalaxyMechanicsPanel({
       setMechanics(next);
       onStrongholdsChange?.(next.strongholds.filter((row) => row.galaxy === galaxy && row.system === system));
       await refresh();
-      setStatusMsg(`Strike completed against ${sh.name} at [${sh.galaxy}:${sh.system}:${sh.slot}]. Check Comms for your bounty report.`);
+      setStatusMsg(
+        `Fleet launched at ${sh.name} [${sh.galaxy}:${sh.system}:${sh.slot}]. Combat starts when it arrives. The bounty comes home with the fleet.`,
+      );
     } catch (e) {
       setStatusMsg(e instanceof Error ? e.message : "Could not launch stronghold strike.");
     } finally {
@@ -138,6 +146,41 @@ export function GalaxyMechanicsPanel({
           .filter(([, n]) => n > 0)
           .map(([id, n]) => `${n} ${SHIPS.find((s) => s.id === id)?.name ?? id}`)
           .join(" · ");
+        const slowest = slowestHullSpeed(
+          dockedCombatShips,
+          state.empire.impulse_drive ?? 0,
+          state.empire.hyperspace_drive ?? 0,
+          state.empire.propulsion_level ?? 0,
+        );
+        const flight =
+          totalCombatShips > 0 && slowest > 0
+            ? attackFlightSeconds(
+                state.planet.system,
+                state.planet.slot,
+                sh.system,
+                sh.slot,
+                state.empire.propulsion_level ?? 0,
+                state.planet.galaxy,
+                sh.galaxy,
+                slowest,
+                100,
+              )
+            : null;
+        const fuel =
+          totalCombatShips > 0
+            ? attackFuel(
+                dockedCombatShips,
+                state.planet.galaxy,
+                state.planet.system,
+                state.planet.slot,
+                sh.galaxy,
+                sh.system,
+                sh.slot,
+                state.empire.impulse_drive ?? 0,
+                100,
+              )
+            : 0;
+        const shortFuel = fuel > Number(state.planet.deuterium ?? 0);
         return (
           <article key={sh.id} className="sci-card sci-card-danger p-3.5">
             <div className="flex items-start justify-between gap-2">
@@ -171,17 +214,25 @@ export function GalaxyMechanicsPanel({
               Vault Jackpot: {sh.vault_ore.toLocaleString()} ore · {sh.vault_crystal.toLocaleString()} crystal ·{" "}
               {sh.vault_deuterium.toLocaleString()} deut + Ancient Relic on final blow
             </p>
+            {flight != null ? (
+              <p className="mt-2 text-xs text-[var(--muted-fg)]">
+                Flight {formatDuration(flight)} each way from [{state.planet.galaxy}:{state.planet.system}:{state.planet.slot}] · fuel{" "}
+                {fuel.toLocaleString()} deut
+              </p>
+            ) : null}
             <button
               type="button"
-              disabled={strikingId === sh.id || totalCombatShips < 1}
+              disabled={strikingId === sh.id || totalCombatShips < 1 || shortFuel}
               onClick={() => void onStrike(sh)}
               className="sci-btn sci-btn-danger mt-3 h-11 w-full"
             >
               {strikingId === sh.id
-                ? "Engaging stronghold…"
+                ? "Launching fleet…"
                 : totalCombatShips < 1
                   ? "Need docked combat ships"
-                  : `Strike stronghold (${totalCombatShips} combat ship${totalCombatShips === 1 ? "" : "s"})`}
+                  : shortFuel
+                    ? "Need deuterium"
+                    : `Send fleet (${totalCombatShips} combat ship${totalCombatShips === 1 ? "" : "s"})`}
             </button>
           </article>
         );

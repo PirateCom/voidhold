@@ -148,7 +148,27 @@ export type FleetRow = {
   origin_slot?: number;
   created_at?: string;
   raiders: number;
-  mission: "attack" | "missile" | "return" | "espionage" | "espionage_return" | "harvest" | "harvest_return" | "colonize" | "colonize_return" | "expedition" | "expedition_hold" | "expedition_return" | "transport" | "transport_return" | "deploy" | "mine" | "mine_hold" | "mine_return";
+  mission:
+    | "attack"
+    | "missile"
+    | "return"
+    | "espionage"
+    | "espionage_return"
+    | "harvest"
+    | "harvest_return"
+    | "colonize"
+    | "colonize_return"
+    | "expedition"
+    | "expedition_hold"
+    | "expedition_return"
+    | "transport"
+    | "transport_return"
+    | "deploy"
+    | "mine"
+    | "mine_hold"
+    | "mine_return"
+    | "stronghold"
+    | "stronghold_return";
   arrives_at: string;
   cargo_ore: number;
   cargo_crystal: number;

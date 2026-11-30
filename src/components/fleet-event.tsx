@@ -81,7 +81,8 @@ function isReturnMission(mission: FleetRow["mission"]) {
     mission === "colonize_return" ||
     mission === "expedition_return" ||
     mission === "transport_return" ||
-    mission === "mine_return"
+    mission === "mine_return" ||
+    mission === "stronghold_return"
   );
 }
 
@@ -107,6 +108,8 @@ function missionLabel(fleet: FleetRow, inbound?: boolean) {
       return "Harvest";
     case "mine":
       return "Mine";
+    case "stronghold":
+      return "Stronghold";
     case "mine_hold":
       return "Mining";
     case "colonize":
@@ -121,6 +124,7 @@ function missionLabel(fleet: FleetRow, inbound?: boolean) {
     case "expedition_return":
     case "transport_return":
     case "mine_return":
+    case "stronghold_return":
       return "Return";
     default:
       return fleet.mission;

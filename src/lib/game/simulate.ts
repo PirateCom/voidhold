@@ -417,7 +417,9 @@ export type FleetMission =
   | "deploy"
   | "mine"
   | "mine_hold"
-  | "mine_return";
+  | "mine_return"
+  | "stronghold"
+  | "stronghold_return";
 
 export type SimFleet = {
   id: number;

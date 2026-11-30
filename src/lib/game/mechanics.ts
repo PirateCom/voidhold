@@ -211,7 +211,7 @@ export const MECHANICS_GUIDE_SECTIONS = [
       "Heavily fortified Pirate Strongholds spawn on empty galaxy slots for 24 hours with a persistent garrison and resource vault that any commander can attack.",
     details: [
       "Persistent Garrison: Each stronghold has a multi-hull pirate fleet (Light Fighters, Heavy Fighters, Cruisers, Battleships) and planetary defence battery, plus a vault of Ore, Crystal, and Deuterium.",
-      "Shared Damage & Instant Bounties: Damage dealt to a stronghold's ships and defences persists across attacks from any commander. Every strike earns an immediate Bounty Payout proportional to the pirate hull value destroyed.",
+      "Shared Damage & Return Bounties: Damage dealt to a stronghold's ships and defences persists across attacks from any commander. The striking fleet flies the wiki distance first; the bounty is paid when that fleet returns.",
       "Final Blow Jackpot & Relic Drop: The commander who wipes out the remaining garrison claims the stronghold's resource vault and recovers a guaranteed Ancient Relic.",
       "Gameplay Impact: Gives fleet builders an active PvE combat target on the galaxy map even when other commanders are offline or under bash protection, creating a race to claim the finishing jackpot.",
     ],

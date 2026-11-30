@@ -18,6 +18,12 @@ function fleetDestName(fleet: FleetRow, fallback: string): string {
   if (fleet.mission === "mine" || fleet.mission === "mine_hold" || fleet.mission === "mine_return") {
     return "Asteroid belt";
   }
+  if (fleet.mission === "stronghold" || fleet.mission === "stronghold_return") {
+    const g = fleet.dest_galaxy;
+    const s = fleet.dest_system;
+    const slot = fleet.dest_slot;
+    return g != null && s != null && slot != null ? `Pirate stronghold [${g}:${s}:${slot}]` : "Pirate stronghold";
+  }
   if (fleet.mission.startsWith("expedition")) return fleet.dest_name || "Empty slot";
   return fleet.dest_name || fallback;
 }
@@ -30,7 +36,8 @@ function isReturnMission(mission: FleetRow["mission"]) {
     mission === "colonize_return" ||
     mission === "expedition_return" ||
     mission === "transport_return" ||
-    mission === "mine_return"
+    mission === "mine_return" ||
+    mission === "stronghold_return"
   );
 }
 
@@ -191,7 +198,8 @@ export default function FleetsPage() {
                   fleet.mission === "colonize" ||
                   fleet.mission === "deploy" ||
                   fleet.mission === "mine" ||
-                  fleet.mission === "mine_hold";
+                  fleet.mission === "mine_hold" ||
+                  fleet.mission === "stronghold";
                 return (
                   <FleetEventStrip
                     key={fleet.id}
